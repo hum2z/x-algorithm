@@ -196,8 +196,18 @@ load. This is why reposts cannot travel out-of-network.
 
 **`SelfReplyChainFilter`** (`self_reply_chain_filter.rs:30-45`) — a reply is kept only if the
 first non-self ancestor author is the viewer or someone the viewer follows. Self-threads
-(where every ancestor is the author) always pass. This is the mechanism behind "replying to
-a big account reaches that account's followers."
+(where every ancestor is the author) always pass.
+
+Read this together with `OONRetweetReplyFilter` above, because the two stack and the
+combination is counter-intuitive. The OON filter already removed every reply whose author
+the viewer doesn't follow, so a reply is only a candidate for your own followers to begin
+with. This filter then narrows that further to followers who *also* follow whoever you
+replied to.
+
+So replying under a large account does **not** put you in front of that account's audience
+in For You — it reaches the intersection of your followers and theirs, which is strictly
+smaller than the reach of an original post. The genuine value of replying under big accounts
+is the conversation page, a surface this repository does not govern.
 
 **`NewUserMinEngagementFilter`** (`new_user_min_engagement_filter.rs`) — for new or
 returning viewers, out-of-network posts below an engagement threshold are removed entirely.

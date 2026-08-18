@@ -215,9 +215,10 @@ filter removes the post from For You entirely at 48.
   both.
 
 **Rest of day one**
-- Reply into relevant conversations on bigger accounts where your audience already is. That
-  reaches people who follow *that* account (the self-reply-chain filter allows it for
-  exactly those viewers) — real targeting, not broadcast.
+- Reply into relevant conversations on bigger accounts. Be clear about why: this earns you
+  readers on the *conversation page*, not in For You. In the feed a reply only reaches people
+  who follow both you and the account you replied to — a smaller audience than an original
+  post, not a bigger one.
 - If someone quotes you with a good point, reply to the quote.
 
 **Day two**

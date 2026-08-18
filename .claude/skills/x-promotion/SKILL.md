@@ -132,10 +132,16 @@ over. One strong post beats five variations.
 survives the conversation-dedup filter. Threads are fine for depth, but write the first post
 to stand completely on its own, because for most viewers it is the only one they see.
 
-**Replying to a big account reaches that account's followers, not everyone.** A reply
-survives filtering only for viewers who follow the person it's directed at (or for that
-person). That makes replies a real targeting tool — reply where your audience already is —
-but never a broadcast one.
+**Replying to a big account buys you almost nothing in For You.** Two filters stack. First,
+`OONRetweetReplyFilter` drops any reply whose *author* the viewer doesn't follow — so your
+reply is only ever a candidate for your own followers. Then `SelfReplyChainFilter` keeps it
+only if the viewer also follows the person you replied to. Net effect: a reply reaches
+viewers who follow **both** you and the account you replied to, which is a smaller audience
+than an original post, not a larger one. Self-threads are exempt from the second filter.
+
+Replying under big accounts is still worth doing — but for the conversation page, where
+anyone reading the thread sees you. That surface isn't governed by this repository at all.
+Keep the two straight: reply for thread visibility, post originals for feed distribution.
 
 **Consistency compounds through retrieval.** Out-of-network discovery runs on embeddings
 and on clusters of who-engages-with-what. An account that posts coherently about one subject
