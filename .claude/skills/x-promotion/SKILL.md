@@ -142,7 +142,43 @@ and on clusters of who-engages-with-what. An account that posts coherently about
 lands in a stable cluster and gets recommended to that cluster. An account that posts about
 everything is retrievable for nothing.
 
-### 5. Check nothing silently suppresses the account
+### 5. Score the draft — but only to settle structural questions
+
+`scripts/score_draft.py` implements the real arithmetic: the action weights, the 0.75
+out-of-network discount, the author-diversity decay, the mutual-follow reply boost, the
+video-duration gate, and cold-start eligibility. Feed it drafts as JSON (schema in the
+script's docstring) and it ranks them.
+
+```bash
+python scripts/score_draft.py drafts.json --followers 400
+```
+
+Be clear-eyed about what it can and can't settle. The weights and multipliers are real, but
+the per-action *probabilities* are estimates — Phoenix predicts those from learned weights,
+and nothing in the open-source repo lets you compute them. Whoever fills in the `features`
+multipliers is guessing.
+
+A sensitivity run (every multiplier randomised between 0.5x and 2x, 4000 trials) shows
+exactly where that guessing stops mattering:
+
+| Conclusion | Survives randomised assumptions |
+|---|---|
+| Same content as a reply loses to it as an original post | 100% |
+| Engagement bait loses to a bland corporate launch post | 100% |
+| A specific technical finding beats a generic launch post | 100% |
+| Draft v2 beats draft v1 on wording alone | 70–81% |
+
+So use the script to answer structural questions — original vs reply, quote vs repost, one
+post vs five, does this bait tip negative — where the conclusion holds no matter what
+numbers you plug in. Do **not** use it to A/B two phrasings and declare a winner; at 70%
+you are mostly reading back your own assumptions. Judge wording by whether a real person
+would forward it.
+
+The bait check is worth running whenever a draft flirts with provocation: a post with
+sharply elevated report and mute probabilities goes *negative* overall, meaning suppression
+rather than reach. Seeing that number is more persuasive than being told to avoid bait.
+
+### 6. Check nothing silently suppresses the account
 
 A set of drop rules apply *only* to viewers who don't follow the author. When one fires,
 followers still see the post normally while out-of-network reach goes to zero — which looks
@@ -158,7 +194,7 @@ Practical avoidance: no link shorteners or redirect chains, no identical copy bl
 multiple accounts, no engagement-pod reciprocation patterns, no repeated posting of the same
 link. These are the behaviors the labeling rules exist to catch.
 
-### 6. Deliver
+### 7. Deliver
 
 Give the user posts they can paste, not advice about posts. Use this structure:
 
@@ -192,6 +228,9 @@ to the best one — a wall of options pushes the editorial work back onto the us
   reason about a case this skill doesn't cover.
 - `references/playbooks.md` — post shapes per scenario with worked examples, plus the
   first-24-hours routine.
+- `scripts/score_draft.py` — the scoring harness from step 5. Run it rather than
+  reimplementing the arithmetic; its docstring carries the input schema and is explicit
+  about which inputs are real and which are estimates.
 
 ## Honesty boundaries
 
@@ -204,3 +243,12 @@ visible when explaining recommendations, and never promise a reach number.
 
 Values cited here are the in-repo defaults. X runs experiments and tunes these
 continuously, so treat exact figures as current defaults rather than constants.
+
+**Never predict a view count.** A ranking score is a position in one viewer's feed, not
+impressions, and nothing here bridges the two — reach depends on the account's existing
+audience, the topic's live demand, and what else is competing that hour. If someone asks
+for a post that will "hit 50k views", give them the strongest post you can and say plainly
+that the number isn't yours to promise. And if you're asked to iterate until a post hits a
+view target, note that this requires the user to actually post and report back their
+analytics: there's no way to observe real impressions from here, and inventing them would
+make the whole exercise worthless.
